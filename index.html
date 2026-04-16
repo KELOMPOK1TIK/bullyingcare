@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layanan Laporan Bullying SMAN 1 Soppeng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d4ed8',
+                        secondary: '#facc15',
+                        dark: '#1e293b'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'slide-in-right': 'slideInRight 0.3s ease-out'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                        slideInRight: {
+                            '0%': { transform: 'translateX(100%)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1d4ed8;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Toast Styles */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-blue-200 min-h-screen text-gray-800 antialiased flex flex-col">
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Custom Modal Confirmation -->
+    <div id="custom-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl transform transition-all">
+            <h3 id="modal-title" class="text-xl font-bold text-dark mb-2">Konfirmasi</h3>
+            <p id="modal-message" class="text-gray-600 mb-6">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+            <div class="flex gap-3 justify-end">
+                <button onclick="closeModal()" class="px-4 py-2 text-gray-500 font-semibold hover:bg-gray-100 rounded-xl transition-colors">Batal</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl shadow-md transition-all">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white shadow-md p-4 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto flex items-center justify-between cursor-pointer" onclick="showView('view-home')">
+            <div class="flex items-center gap-4">
+                <img src="https://arafx.vercel.app/logo.png" alt="Logo SMAN 1 Soppeng" class="w-12 h-12 object-contain drop-shadow-sm">
+                <div>
+                    <h1 class="font-bold text-xl text-primary leading-tight">SMAN 1 Soppeng</h1>
+                    <p class="text-xs text-gray-500 font-medium">Layanan Pengaduan Bullying Terpadu</p>
+                </div>
+            </div>
+            <div class="hidden sm:block text-sm font-semibold text-gray-400">#SekolahAman</div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow flex items-center justify-center p-4">
+        
+        <!-- VIEW: HOME -->
+        <div id="view-home" class="view-section w-full max-w-md animate-fade-in text-center space-y-6">
+            <img src="https://arafx.vercel.app/logo.png" alt="Logo" class="w-32 h-32 mx-auto drop-shadow-xl mb-4 hover:scale-105 transition-transform">
+            <h2 class="text-3xl font-extrabold text-dark tracking-tight">Selamat Datang</h2>
+            <p class="text-gray-600">Silakan pilih peran Anda untuk melanjutkan.</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+                <button onclick="showView('view-student-form')" class="bg-white hover:bg-blue-50 text-primary font-bold py-4 px-6 rounded-2xl shadow-lg border border-blue-100 hover:shadow-xl transition-all flex flex-col items-center gap-2 group">
+                    <svg class="w-10 h-10 text-blue-500 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    <span>Siswa<br><span class="text-xs font-normal text-gray-500">(Buat Laporan)</span></span>
+                </button>
+                <button onclick="showView('view-admin-login')" class="bg-primary hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition-all flex flex-col items-center gap-2 group">
+                    <svg class="w-10 h-10 text-blue-200 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    <span>Admin<br><span class="text-xs font-normal text-blue-200">(Lihat Laporan)</span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW: STUDENT FORM -->
+        <div id="view-student-form" class="view-section hidden w-full max-w-lg glass-panel rounded-3xl p-8 shadow-2xl animate-slide-up">
+            <button onclick="showView('view-home')" class="text-sm text-gray-500 hover:text-primary mb-4 flex items-center gap-1 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Kembali
+            </button>
+            <h2 class="text-2xl font-bold text-dark mb-2">Formulir Laporan Bullying</h2>
+            <p class="text-sm text-gray-500 mb-6">Identitas Anda akan kami rahasiakan sepenuhnya.</p>
+            
+            <form id="laporanForm" onsubmit="submitLaporan(event)" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Nama Lengkap / Samaran</label>
+                    <input type="text" id="nama" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all shadow-sm" placeholder="Contoh: Anonim">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Kelas</label>
+                    <input type="text" id="kelas" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all shadow-sm" placeholder="Contoh: XII IPA 1">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Deskripsi Kejadian</label>
+                    <textarea id="laporan" required rows="4" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all shadow-sm resize-none" placeholder="Ceritakan detail kejadian..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Foto Bukti (Opsional)</label>
+                    <input type="file" id="foto" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-primary hover:file:bg-blue-100 cursor-pointer">
+                </div>
+
+                <button type="submit" id="btn-submit" class="w-full bg-primary hover:bg-blue-700 text-white font-bold py-4 px-4 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 group">
+                    <span>Kirim Laporan Sekarang</span>
+                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- VIEW: ADMIN LOGIN -->
+        <div id="view-admin-login" class="view-section hidden w-full max-w-sm glass-panel rounded-3xl p-8 shadow-2xl animate-fade-in text-center">
+            <button onclick="showView('view-home')" class="text-sm text-gray-500 hover:text-primary mb-6 flex items-center gap-1 transition-colors justify-center mx-auto">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Kembali
+            </button>
+            <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            </div>
+            <h2 class="text-2xl font-bold text-dark mb-2">Login Admin</h2>
+            <p class="text-sm text-gray-500 mb-6">Masukkan kata sandi akses.</p>
+            
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <input type="password" id="password" required class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition-all text-center tracking-widest shadow-sm" placeholder="••••••••">
+                <button type="submit" class="w-full bg-dark hover:bg-gray-800 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition-all">
+                    Masuk Dashboard
+                </button>
+            </form>
+        </div>
+
+        <!-- VIEW: ADMIN DASHBOARD -->
+        <div id="view-admin-dashboard" class="view-section hidden w-full max-w-6xl animate-slide-up">
+            <div class="glass-panel rounded-3xl p-6 md:p-8 shadow-2xl">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold text-dark">Dashboard Admin</h2>
+                        <p class="text-sm text-gray-500">Manajemen Laporan SMAN 1 Soppeng</p>
+                    </div>
+                    <div class="flex gap-3 w-full md:w-auto">
+                        <button onclick="loadDataAdmin()" class="flex-1 md:flex-none bg-blue-100 hover:bg-blue-200 text-primary font-semibold py-2 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            Refresh
+                        </button>
+                        <button onclick="requestLogout()" class="flex-1 md:flex-none bg-red-100 hover:bg-red-200 text-red-600 font-semibold py-2 px-4 rounded-xl transition-all flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                            Keluar
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loading-indicator" class="hidden flex-col items-center justify-center py-12 gap-4">
+                    <div class="loader"></div>
+                    <p class="text-gray-500 font-medium">Memperbarui data...</p>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-gray-200 shadow-sm hidden" id="table-container">
+                    <table class="w-full text-left border-collapse bg-white">
+                        <thead>
+                            <tr class="bg-gray-50 text-gray-700 text-sm uppercase tracking-wider border-b border-gray-200">
+                                <th class="p-4 font-bold">Waktu</th>
+                                <th class="p-4 font-bold">Nama</th>
+                                <th class="p-4 font-bold">Kelas</th>
+                                <th class="p-4 font-bold w-1/3">Laporan</th>
+                                <th class="p-4 font-bold text-center">Bukti</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body" class="text-sm divide-y divide-gray-100 text-gray-700">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="empty-state" class="hidden text-center py-12">
+                    <p class="text-gray-400">Belum ada data laporan.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="text-center p-6 text-gray-500 text-xs">
+        &copy; 2026 SMAN 1 Soppeng • Dipersembahkan untuk Keamanan Siswa
+    </footer>
+
+    <!-- JS Logic -->
+    <script>
+        // URL SCRIPT ANDA
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbygLtyjvFTqJ-4EMssyXPNMQRn2fQ-yBQ-QPNzZTBnU-z2TMSSpUj3YG2RtPJWHfb98yA/exec'; 
+        let localDemoData = [];
+
+        // TOAST SYSTEM
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-green-600' : 'bg-red-600';
+            const icon = type === 'success' 
+                ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>'
+                : '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>';
+
+            toast.className = `${bgColor} text-white px-6 py-3 rounded-2xl shadow-2xl mb-3 flex items-center gap-3 animate-slide-in-right min-w-[280px]`;
+            toast.innerHTML = `${icon} <span class="font-medium">${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'transition-opacity', 'duration-500');
+                setTimeout(() => toast.remove(), 500);
+            }, 4000);
+        }
+
+        // MODAL SYSTEM
+        let currentModalAction = null;
+        function openModal(title, message, onConfirm) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('custom-modal').classList.remove('hidden');
+            document.getElementById('custom-modal').classList.add('flex');
+            
+            currentModalAction = onConfirm;
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+            document.getElementById('custom-modal').classList.remove('flex');
+        }
+
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+            if (currentModalAction) currentModalAction();
+            closeModal();
+        });
+
+        // VIEW NAVIGATION
+        function showView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // LOGOUT LOGIC (FIXED)
+        function requestLogout() {
+            openModal(
+                'Konfirmasi Keluar', 
+                'Apakah Anda yakin ingin keluar dari Dashboard Admin SMAN 1 Soppeng?', 
+                () => {
+                    showView('view-home');
+                    showToast('Berhasil keluar dari sesi admin.');
+                }
+            );
+        }
+
+        // FILE TO BASE64
+        function getBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // SUBMIT LAPORAN
+        async function submitLaporan(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btn-submit');
+            const originalText = btn.innerHTML;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<div class="loader mx-auto"></div>';
+
+            try {
+                const payload = {
+                    action: 'tambahLaporan',
+                    nama: document.getElementById('nama').value,
+                    kelas: document.getElementById('kelas').value,
+                    laporan: document.getElementById('laporan').value
+                };
+
+                const fileInput = document.getElementById('foto');
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    if(file.size > 2 * 1024 * 1024) throw new Error("File terlalu besar (Maks 2MB)");
+                    payload.imageStr = await getBase64(file);
+                    payload.mimeType = file.type;
+                    payload.fileName = file.name;
+                }
+
+                if (SCRIPT_URL.includes('AKfycbxyz')) {
+                    localDemoData.push([new Date().toLocaleString('id-ID'), payload.nama, payload.kelas, payload.laporan, '-']);
+                } else {
+                    const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+                    const result = await res.json();
+                    if(result.status !== 'success') throw new Error(result.message);
+                }
+
+                showToast('Laporan berhasil dikirim! Identitas Anda terjaga.');
+                document.getElementById('laporanForm').reset();
+                showView('view-home');
+
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        // LOGIN ADMIN
+        function handleLogin(event) {
+            event.preventDefault();
+            if (document.getElementById('password').value === 'bullying123') {
+                showToast('Akses diterima. Selamat datang Admin.');
+                showView('view-admin-dashboard');
+                loadDataAdmin();
+            } else {
+                showToast('Kata sandi salah!', 'error');
+            }
+        }
+
+        // LOAD DATA ADMIN
+        async function loadDataAdmin() {
+            const tableContainer = document.getElementById('table-container');
+            const tableBody = document.getElementById('table-body');
+            const loader = document.getElementById('loading-indicator');
+            const empty = document.getElementById('empty-state');
+
+            tableContainer.classList.add('hidden');
+            empty.classList.add('hidden');
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+
+            try {
+                let data = [];
+                if (SCRIPT_URL.includes('AKfycbxyz')) {
+                    await new Promise(r => setTimeout(r, 800));
+                    data = localDemoData;
+                } else {
+                    const res = await fetch(SCRIPT_URL + '?action=getLaporan');
+                    const json = await res.json();
+                    data = json.data;
+                }
+
+                loader.classList.add('hidden');
+                loader.classList.remove('flex');
+                tableBody.innerHTML = '';
+
+                if (data.length > 0 && data[0][0] === "Timestamp") data.shift();
+
+                if (data.length === 0) {
+                    empty.classList.remove('hidden');
+                } else {
+                    tableContainer.classList.remove('hidden');
+                    data.reverse().forEach(row => {
+                        const tr = document.createElement('tr');
+                        tr.className = "hover:bg-blue-50 transition-colors";
+                        const foto = (row[4] && row[4].includes('http')) 
+                            ? `<a href="${row[4]}" target="_blank" class="text-primary font-bold hover:underline">Lihat</a>`
+                            : '<span class="text-gray-300">-</span>';
+                        
+                        tr.innerHTML = `
+                            <td class="p-4 whitespace-nowrap text-xs text-gray-500">${row[0]}</td>
+                            <td class="p-4 font-bold text-dark">${row[1]}</td>
+                            <td class="p-4"><span class="bg-blue-50 text-blue-700 px-2 py-1 rounded text-xs font-bold">${row[2]}</span></td>
+                            <td class="p-4 text-gray-600">${row[3]}</td>
+                            <td class="p-4 text-center">${foto}</td>
+                        `;
+                        tableBody.appendChild(tr);
+                    });
+                }
+            } catch (err) {
+                loader.classList.add('hidden');
+                showToast('Gagal memuat data database.', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
